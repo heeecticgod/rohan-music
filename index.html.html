@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AR Rohan – Playback Singer & Melody Vocalist</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #c8973a;
+    --gold-light: #e8c06a;
+    --cream: #fdf6ec;
+    --deep: #0c0a08;
+    --dark: #1a1410;
+    --mid: #2e2318;
+    --text: #f0e8d8;
+    --muted: #9a8870;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top:0; left:0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,151,58,0.5);
+    border-radius: 50%;
+    position: fixed; top:0; left:0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.18s ease;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(12,10,8,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    font-weight: 300;
+  }
+  .nav-logo span { font-style: italic; color: var(--gold-light); }
+  .nav-links {
+    display: flex; gap: 40px; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 60% 50%, rgba(200,151,58,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(200,151,58,0.05) 0%, transparent 60%);
+    z-index: 0;
+  }
+
+  /* Animated music wave background */
+  .wave-bg {
+    position: absolute; inset: 0; z-index: 0; opacity: 0.07;
+    overflow: hidden;
+  }
+  .wave-bg svg { width: 100%; height: 100%; }
+
+  /* Grain overlay */
+  .grain {
+    position: fixed; inset: -50%;
+    width: 200%; height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 500;
+    animation: grain 8s steps(10) infinite;
+  }
+  @keyframes grain {
+    0%,100%{transform:translate(0,0)}
+    10%{transform:translate(-2%,-3%)}
+    20%{transform:translate(3%,1%)}
+    30%{transform:translate(-1%,4%)}
+    40%{transform:translate(4%,-2%)}
+    50%{transform:translate(-3%,3%)}
+    60%{transform:translate(2%,-4%)}
+    70%{transform:translate(-4%,1%)}
+    80%{transform:translate(3%,2%)}
+    90%{transform:translate(-2%,-1%)}
+  }
+
+  .hero-content {
+    position: relative; z-index: 10;
+    text-align: center;
+    animation: heroFade 1.4s ease forwards;
+    opacity: 0;
+  }
+  @keyframes heroFade {
+    from { opacity:0; transform: translateY(30px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,151,58,0.4);
+    padding: 6px 20px;
+    border-radius: 50px;
+    margin-bottom: 28px;
+    animation: heroFade 1.4s 0.2s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    animation: heroFade 1.4s 0.4s ease forwards;
+    opacity: 0;
+  }
+  .hero-name .ar {
+    color: var(--gold);
+    font-style: italic;
+  }
+  .hero-name .rohan {
+    display: block;
+    color: var(--cream);
+  }
+
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 0.82rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    animation: heroFade 1.4s 0.6s ease forwards;
+    opacity: 0;
+  }
+  .hero-sub span { color: var(--gold-light); }
+
+  .hero-divider {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 28px auto;
+    animation: heroFade 1.4s 0.7s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-desc {
+    max-width: 420px;
+    margin: 0 auto;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.8;
+    font-weight: 300;
+    animation: heroFade 1.4s 0.85s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-cta {
+    margin-top: 44px;
+    display: flex; gap: 16px; justify-content: center;
+    animation: heroFade 1.4s 1s ease forwards;
+    opacity: 0;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--deep);
+    padding: 14px 36px;
+    border: none;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  .btn-outline {
+    border: 1px solid rgba(200,151,58,0.5);
+    color: var(--gold);
+    padding: 14px 36px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    font-weight: 400;
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold-light); color: var(--gold-light); transform: translateY(-2px); }
+
+  /* Scroll indicator */
+  .scroll-ind {
+    position: absolute;
+    bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: heroFade 1.4s 1.2s ease forwards; opacity: 0;
+    z-index: 10;
+  }
+  .scroll-ind span {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100%{opacity:0.3; transform:scaleY(1);}
+    50%{opacity:1; transform:scaleY(1.1);}
+  }
+
+  /* SECTION STYLES */
+  section { padding: 120px 60px; }
+
+  .section-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--cream);
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* ABOUT */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-frame {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: var(--mid);
+    border: 1px solid rgba(200,151,58,0.2);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-frame::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 40% 40%, rgba(200,151,58,0.12), transparent 70%);
+  }
+  .about-frame-inner {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 7rem;
+    color: rgba(200,151,58,0.15);
+    font-weight: 300;
+    letter-spacing: -0.05em;
+    font-style: italic;
+    user-select: none;
+  }
+  .about-accent {
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 120px; height: 120px;
+    border: 1px solid rgba(200,151,58,0.3);
+    z-index: -1;
+  }
+  .about-accent2 {
+    position: absolute;
+    bottom: -20px; left: -20px;
+    width: 80px; height: 80px;
+    background: rgba(200,151,58,0.06);
+    border: 1px solid rgba(200,151,58,0.2);
+  }
+  .about-text { }
+  .about-text p {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 2;
+    font-weight: 300;
+    margin-top: 24px;
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 44px;
+  }
+  .stat {
+    border-left: 2px solid var(--gold);
+    padding-left: 16px;
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    font-weight: 300;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* SPECIALTIES */
+  .specialties-section {
+    background: var(--dark);
+    border-top: 1px solid rgba(200,151,58,0.1);
+    border-bottom: 1px solid rgba(200,151,58,0.1);
+  }
+  .specialties-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .spec-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: rgba(200,151,58,0.1);
+  }
+  .spec-card {
+    background: var(--dark);
+    padding: 50px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+  .spec-card:hover { background: var(--mid); }
+  .spec-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+    transform-origin: left;
+  }
+  .spec-card:hover::before { transform: scaleX(1); }
+  .spec-icon {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .spec-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 12px;
+  }
+  .spec-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .spec-num {
+    position: absolute;
+    top: 30px; right: 30px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    color: rgba(200,151,58,0.06);
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  /* GENRES */
+  .genres-section { max-width: 1200px; margin: 0 auto; }
+  .genres-header { margin-bottom: 60px; }
+  .genre-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .genre-item {
+    display: flex;
+    align-items: center;
+    padding: 30px 0;
+    border-bottom: 1px solid rgba(200,151,58,0.1);
+    gap: 40px;
+    cursor: none;
+    transition: padding-left 0.4s ease;
+    position: relative;
+  }
+  .genre-item:hover { padding-left: 24px; }
+  .genre-item:hover .genre-name { color: var(--gold-light); }
+  .genre-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    opacity: 0.6;
+    width: 30px;
+    flex-shrink: 0;
+  }
+  .genre-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 3vw, 2.8rem);
+    font-weight: 300;
+    color: var(--cream);
+    flex: 1;
+    transition: color 0.3s;
+  }
+  .genre-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    border: 1px solid rgba(200,151,58,0.2);
+    padding: 5px 14px;
+  }
+  .genre-arrow {
+    color: var(--gold);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s;
+    font-size: 1.2rem;
+  }
+  .genre-item:hover .genre-arrow { opacity: 1; transform: translateX(0); }
+
+  /* CONTACT / COLLAB */
+  .collab-section {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+    border-top: 1px solid rgba(200,151,58,0.15);
+    text-align: center;
+  }
+  .collab-inner { max-width: 700px; margin: 0 auto; }
+  .collab-inner p {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.9;
+    font-weight: 300;
+    margin-top: 24px;
+    margin-bottom: 50px;
+  }
+  .collab-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* SOCIAL */
+  .social-section {
+    padding: 80px 60px;
+    border-top: 1px solid rgba(200,151,58,0.1);
+  }
+  .social-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .social-left {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--cream);
+  }
+  .social-left em { font-style: italic; color: var(--gold); }
+  .social-links {
+    display: flex; gap: 24px;
+  }
+  .social-link {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: 1px solid rgba(200,151,58,0.25);
+    padding: 12px 24px;
+    transition: all 0.3s;
+  }
+  .social-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(200,151,58,0.05);
+    transform: translateY(-2px);
+  }
+  .social-link svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid rgba(200,151,58,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    font-weight: 300;
+  }
+  .footer-copy {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .footer-kerala {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* FLOATING NOTES */
+  .note {
+    position: fixed;
+    font-size: 1.2rem;
+    color: rgba(200,151,58,0.2);
+    pointer-events: none;
+    animation: floatNote 12s linear infinite;
+    z-index: 1;
+  }
+  @keyframes floatNote {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-20vh) rotate(180deg); opacity: 0; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 20px 30px; }
+    .nav-links { display: none; }
+    section { padding: 80px 30px; }
+    .about { grid-template-columns: 1fr; gap: 50px; }
+    .spec-grid { grid-template-columns: 1fr; }
+    .social-inner { flex-direction: column; gap: 30px; text-align: center; }
+    .social-links { flex-wrap: wrap; justify-content: center; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .hero-cta { flex-direction: column; align-items: center; }
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Floating music notes -->
+<div class="note" style="left:8%;animation-delay:0s;animation-duration:14s;">♪</div>
+<div class="note" style="left:22%;animation-delay:3s;animation-duration:18s;">♫</div>
+<div class="note" style="left:70%;animation-delay:6s;animation-duration:12s;">♩</div>
+<div class="note" style="left:88%;animation-delay:9s;animation-duration:16s;">♬</div>
+<div class="note" style="left:45%;animation-delay:4s;animation-duration:20s;">♪</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>AR</span> Rohan</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#specialties">Voice</a></li>
+    <li><a href="#genres">Genres</a></li>
+    <li><a href="#collab">Collaborate</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="wave-bg">
+    <svg viewBox="0 0 1440 600" preserveAspectRatio="none">
+      <path d="M0,300 C200,150 400,450 600,300 C800,150 1000,450 1200,300 C1300,225 1370,270 1440,300" fill="none" stroke="rgba(200,151,58,1)" stroke-width="1"/>
+      <path d="M0,350 C180,200 380,500 580,350 C780,200 980,500 1180,350 C1300,280 1380,320 1440,350" fill="none" stroke="rgba(200,151,58,0.6)" stroke-width="0.5"/>
+      <path d="M0,250 C220,100 420,400 620,250 C820,100 1020,400 1220,250 C1320,175 1390,220 1440,250" fill="none" stroke="rgba(200,151,58,0.4)" stroke-width="0.5"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">Malayalam Playback Singer & Cover Vocalist</div>
+    <h1 class="hero-name">
+      <span class="ar">AR</span>
+      <span class="rohan">Rohan</span>
+    </h1>
+    <div class="hero-divider"></div>
+    <div class="hero-sub">Voice of Kerala · <span>Melody Specialist</span> · Playback Artist</div>
+    <p class="hero-desc">Weaving emotions through melody — from the backwaters of Kerala to every heartbeat that music can touch.</p>
+    <div class="hero-cta">
+      <a href="https://www.instagram.com/ar_rohan_official" target="_blank" class="btn-primary">Follow on Instagram</a>
+      <a href="#collab" class="btn-outline">Book a Collaboration</a>
+    </div>
+  </div>
+  <div class="scroll-ind">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about">
+    <div class="about-visual reveal">
+      <div class="about-frame">
+        <div class="about-frame-inner">AR</div>
+      </div>
+      <div class="about-accent"></div>
+      <div class="about-accent2"></div>
+    </div>
+    <div class="about-text reveal">
+      <div class="section-tag">The Story</div>
+      <h2 class="section-title">A Voice Born in <em>Kerala</em></h2>
+      <p>AR Rohan is a passionate Malayalam playback singer and melody song cover vocalist from Kerala — the land where music flows as naturally as the rivers that wind through its lush green heart.</p>
+      <p>With a voice that effortlessly captures the soulful essence of Mollywood melodies, Rohan brings warmth, depth, and authenticity to every note — whether it's a tender love ballad, a devotional hymn, or a foot-tapping folk-inspired track.</p>
+      <p>His journey is rooted in a deep love for music and the Malayalam language — expressing emotions that words alone can never fully hold.</p>
+      <div class="about-stats">
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Passion for Melody</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">♫</div>
+          <div class="stat-label">Playback Vocalist</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">KL</div>
+          <div class="stat-label">Kerala Based</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">✦</div>
+          <div class="stat-label">Cover Artist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECIALTIES -->
+<section class="specialties-section" id="specialties">
+  <div class="specialties-inner">
+    <div class="spec-header reveal">
+      <div class="section-tag">Craft</div>
+      <h2 class="section-title">The Art of <em>Voice</em></h2>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-card reveal">
+        <div class="spec-num">01</div>
+        <span class="spec-icon">🎤</span>
+        <div class="spec-title">Playback Singing</div>
+        <p class="spec-desc">Lending his voice to Malayalam cinema, capturing the emotion directors and composers envision — with nuance, control, and heartfelt delivery.</p>
+      </div>
+      <div class="spec-card reveal">
+        <div class="spec-num">02</div>
+        <span class="spec-icon">🎵</span>
+        <div class="spec-title">Melody Covers</div>
+        <p class="spec-desc">Reimagining beloved Mollywood and Indian melodies through a personal lens — preserving the soul of the original while adding a unique emotional depth.</p>
+      </div>
+      <div class="spec-card reveal">
+        <div class="spec-num">03</div>
+        <span class="spec-icon">🌿</span>
+        <div class="spec-title">Soulful Storytelling</div>
+        <p class="spec-desc">Every performance is a journey — from the first breath of a phrase to its lingering resolution, the voice becomes the bridge between composer and listener.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GENRES -->
+<section id="genres">
+  <div class="genres-section">
+    <div class="genres-header reveal">
+      <div class="section-tag">Musical Range</div>
+      <h2 class="section-title">Genres & <em>Styles</em></h2>
+    </div>
+    <div class="genre-list">
+      <div class="genre-item reveal">
+        <span class="genre-num">01</span>
+        <span class="genre-name">Malayalam Melodies</span>
+        <span class="genre-tag">Mollywood</span>
+        <span class="genre-arrow">→</span>
+      </div>
+      <div class="genre-item reveal">
+        <span class="genre-num">02</span>
+        <span class="genre-name">Devotional Songs</span>
+        <span class="genre-tag">Bhakti</span>
+        <span class="genre-arrow">→</span>
+      </div>
+      <div class="genre-item reveal">
+        <span class="genre-num">03</span>
+        <span class="genre-name">Romantic Ballads</span>
+        <span class="genre-tag">Love Songs</span>
+        <span class="genre-arrow">→</span>
+      </div>
+      <div class="genre-item reveal">
+        <span class="genre-num">04</span>
+        <span class="genre-name">Folk & Traditional</span>
+        <span class="genre-tag">Kerala Folk</span>
+        <span class="genre-arrow">→</span>
+      </div>
+      <div class="genre-item reveal">
+        <span class="genre-num">05</span>
+        <span class="genre-name">Contemporary Covers</span>
+        <span class="genre-tag">Modern</span>
+        <span class="genre-arrow">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLAB -->
+<section class="collab-section" id="collab">
+  <div class="collab-inner">
+    <div class="reveal">
+      <div class="section-tag">Work Together</div>
+      <h2 class="section-title">Let's Create <em>Something Beautiful</em></h2>
+      <p>Whether you're a director looking for a playback voice, a music producer seeking a melody vocalist, or a fan wanting a personalized cover — AR Rohan is ready to bring your musical vision to life.</p>
+      <div class="collab-cta">
+        <a href="https://www.instagram.com/ar_rohan_official" target="_blank" class="btn-primary">Message on Instagram</a>
+        <a href="mailto:arohan@email.com" class="btn-outline">Send an Email</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL -->
+<section class="social-section">
+  <div class="social-inner">
+    <div class="social-left reveal">Follow the <em>Journey</em></div>
+    <div class="social-links reveal">
+      <a href="https://www.instagram.com/ar_rohan_official" target="_blank" class="social-link">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        @ar_rohan_official
+      </a>
+      <a href="https://youtube.com" target="_blank" class="social-link">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        YouTube
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AR Rohan</div>
+  <div class="footer-kerala">ഗാനം · Song · Melody</div>
+  <div class="footer-copy">© 2025 AR Rohan · Kerala, India</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
